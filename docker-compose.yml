@@ -1,0 +1,28 @@
+services:
+  nginx-modsec:
+    image: ${IMAGE_USER}:${IMAGE_TAG}
+    build:
+      args:
+        - NGINX_VERSION=${NGINX_VERION}
+        - BUILDER_VERSION=${BUILDER_VERSION}
+      context: build
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ${DATADIR_BASEPATH}/nginx:/etc/nginx:rw
+      - ${DATADIR_BASEPATH}/logs:/var/log
+      - ${DATADIR_BASEPATH}/cache:/var/cache/nginx
+      - ${DATADIR_BASEPATH}/modsecurity:${MODSEC_PATH}
+      - ${DATADIR_BASEPATH}/crs:${CRS_PATH}
+      - ${DATADIR_BASEPATH}/custom_rules:${CUSTOM_RULES_PATH}
+      - ${DATADIR_BASEPATH}/modules:/usr/lib/nginx/modules
+      - ${DATADIR_BASEPATH}/crontabs:/etc/crontabs
+    # healthcheck:
+    #   test: ["CMD", "wget", "-q", "--spider", "http://localhost"]
+    #   interval: 20s
+    #   timeout: 5s
+    #   retries: 5
